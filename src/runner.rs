@@ -19,7 +19,7 @@ fn Walker(path: &str, mut i: usize) -> usize{
                 i = i + Line(&r);
             }
             else{
-                i = i + Walker(&entry.to_str().unwrap(),i);
+                i = i + Walker(&entry.to_str().unwrap(),0);
             }
 
             
