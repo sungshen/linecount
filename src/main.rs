@@ -1,36 +1,26 @@
+mod cli;
+mod config;
+mod runner;
+mod fs;
+mod counter;
+mod error;
+
+use crate::cli::CLI;
+use crate::config::Config;
+use crate::runner::Runner;
+use crate::fs::walker::Walker;
+use crate::fs::reader::Reader;
+use crate::counter::line::Line;
+use crate::error::Error;
 use clap::Parser;
-use walkdir::WalkDir;
-use std::fs::File;
-use std::io::{self, BufRead};
 
-#[derive(Parser)]
-#[command(author, version, about)]
-struct Args {
-    path: String,
-    #[arg(short, long, default_value = "rs")]
-    ext: String,
-}
-
-fn main() {
-    let args = Args::parse();
-    let mut total = 0;
-
-    for entry in WalkDir::new(args.path) {
-        let entry = entry.unwrap();
-        if entry.path().is_file() {
-            if let Some(ext) = entry.path().extension() {
-                if ext.to_str() == Some(&args.ext) {
-                    total += count_lines(entry.path());
-                }
-            }
-        }
+fn main(){
+    let cli = CLI::parse();
+    let config = Config::new(cli);
+    match Runner(config){
+        Err(Error::A) => println!("Error1"),
+        Err(Error::B) => println!("Error2"),
+        Err(Error::C) => println!("Error3"),
+        Ok(x) => println!("{}",x),
     }
-
-    println!("Total lines: {}", total);
 }
-
-fn count_lines(path: &std::path::Path) -> usize {
-    let file = File::open(path).unwrap();
-    io::BufReader::new(file).lines().count()
-}
-
